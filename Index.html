@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Kho Dăm Gỗ</title>
+  <!-- Nhúng Bootstrap CSS -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #e9ecef; margin: 0; padding: 15px; display: flex; justify-content: center; height: 100vh; box-sizing: border-box;}
+    .main-container { width: 100%; max-width: 1400px; background: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .header { background: #006b5a; color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: bold;}
+    
+    .nav-bar { background: #f1f3f5; padding: 10px 20px; display: flex; gap: 10px; border-bottom: 1px solid #dee2e6; flex-wrap: wrap; }
+    .nav-btn { background: #ffffff; border: 1px solid #ced4da; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; color: #495057; font-size: 13px; transition: all 0.2s;}
+    .nav-btn:hover, .nav-btn.active { background: #006b5a; color: white; border-color: #006b5a; }
+
+    .sub-nav-bar { background: #e2f0ed; padding: 8px 20px; display: flex; gap: 8px; border-bottom: 1px solid #c8e6df; flex-wrap: wrap; }
+    .sub-nav-btn { background: #ffffff; border: 1px solid #006b5a; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; color: #006b5a; font-size: 12px; }
+    .sub-nav-btn.active { background: #006b5a; color: white; }
+
+    .content-area { flex: 1; padding: 20px; overflow-y: auto; background: #f8f9fa; display: flex; flex-direction: column; gap: 15px;}
+    
+    .form-container { background: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #b8daff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box;}
+    .form-container b { color: #0056b3; font-size: 16px; text-transform: uppercase; border-bottom: 2px solid #e9ecef; padding-bottom: 8px; margin-bottom: 5px;}
+    .form-container label { font-size: 12px; font-weight: bold; color: #495057; margin-top: 5px;}
+    
+    input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"], select { padding: 10px; border: 1px solid #ced4da; border-radius: 6px; outline: none; font-size: 14px; box-sizing: border-box; width: 100%; background: #fff;}
+    .form-submit-btn { background: #0d6efd; color: white; border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; flex: 1;}
+    .form-submit-btn:hover { background: #0b5ed7; }
+    .form-submit-btn:disabled { background: #6c757d; cursor: not-allowed; }
+    
+    .btn-scan { background: #20c997; color: white; border: 1px solid #1aa179; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; width: 100%; margin-top: 10px; display: block;}
+    .btn-scan:hover { background: #1aa179; }
+    
+    .btn-complete { background: #fd7e14; color: white; border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; width: 100%; margin-top: 10px; }
+    .btn-complete:hover { background: #e86902; }
+
+    .dokho-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    .dokho-table th, .dokho-table td { border: 1px solid #dee2e6; padding: 8px; text-align: center; }
+    .dokho-table th { background: #006b5a; color: white; }
+    .btn-action { padding: 5px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; border: none; font-weight: bold; }
+    .btn-sua { background: #ffc107; color: #000; }
+    .btn-xoa { background: #dc3545; color: white; }
+    .locked-row { background-color: #e9ecef; color: #6c757d; font-style: italic; }
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 1.9fr; gap: 15px; }
+    .modal-body { font-size: 14px; line-height: 1.6; max-height: 70vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <div class="header">
+      <span>Hệ Thống Quản Lý Kho Dăm Gỗ - Hòa Nhơn</span>
+      <span style="font-size: 13px; font-weight: normal; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 4px;">Desktop Dashboard</span>
+    </div>
+    
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="moChucNang('danhmuc')">🏭 Danh Mục Kho</button>
+      <button class="nav-btn" onclick="moChucNang('kyvetbai')">⚙️ Kỳ Vét Bãi</button>
+      <button class="nav-btn" onclick="moChucNang('dokho')">📊 Quản Lý Độ Khô</button>
+      <button class="nav-btn" onclick="moChucNang('nhapkho', 'Dăm sản xuất')">📥 Nhập Kho</button>
+      <button class="nav-btn" onclick="moChucNang('xuatkho', 'Xuất bán')">📤 Xuất Kho</button>
+      <button class="nav-btn" onclick="moChucNang('baocao')">📈 Báo Cáo Tồn Kho</button>
+    </div>
+
+    <div id="subNavContainer"></div>
+    <div class="content-area" id="contentArea">
+      <div class="form-container" style="text-align: center; padding: 40px; color: #6c757d;">
+        <h3>👋 Chào mừng bạn đến với hệ thống quản lý kho dăm gỗ!</h3>
+        <p>Vui lòng chọn các tính năng trên thanh menu phía trên để bắt đầu vận hành.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL (POPUP) HIỂN THỊ HƯỚNG DẪN & QUY TẮC HOÀN THÀNH ĐƠN HÀNG -->
+  <div class="modal fade" id="modalHuongDan" tabindex="-1" role="dialog" aria-labelledby="modalHuongDanLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header bg-info text-white">
+          <h5 class="modal-title" id="modalHuongDanLabel">📚 HƯỚNG DẪN QUY TẮC HOÀN THÀNH ĐƠN HÀNG XUẤT BÁN</h5>
+          <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" onclick="dongModalHuongDan()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <h6 class="font-weight-bold text-primary">1. Chênh lệch tấn tươi do ẩm (Bay hơi / Hao hụt nước)</h6>
+          <p><b>Công thức:</b> <br>
+             <code>(Dăm khô xuất bán / Độ khô trung bình nhập kho xuất bán) - Dăm tươi nhập kho "xuất bán"</code><br>
+             <i>Ý nghĩa: Quy đổi dăm khô xuất bán về cùng độ khô lúc nhập kho để cô lập phần nước bị bay hơi trong quá trình lưu bãi.</i>
+          </p>
+          <ul>
+            <li><b>Nếu kết quả DƯƠNG (+):</b> Hệ thống lập phiếu xuất trung chuyển hình thức <code>DC</code>. Ngày lập là ngày Hoàn thành đơn hàng, <b>Kho xuất</b> = Kho trung chuyển, <b>Kho nhập</b> = Kho xuất bán, <b>Dăm khô = 0</b>.</li>
+            <li><b>Nếu kết quả ÂM (-):</b> Hệ thống lập phiếu xuất trung chuyển hình thức <code>DC</code>. Ngày lập là ngày Hoàn thành đơn hàng, <b>Kho xuất</b> = Kho xuất bán, <b>Kho nhập</b> = Kho trung chuyển trước đây, <b>Ghi nhận lượng hàng dương</b>, <b>Dăm khô = 0</b>.</li>
+          </ul>
+          <hr>
+          <h6 class="font-weight-bold text-primary">2. Chênh lệch tấn khô (BDMT - Khối lượng thực chất)</h6>
+          <p><b>Công thức:</b> <br>
+             <code>Tấn khô xuất bán - Tấn khô nhập trung chuyển kho xuất bán</code>
+          </p>
+          <ul>
+            <li><b>Nếu kết quả DƯƠNG (+):</b> Lượng xuất bán thực tế lớn hơn lượng đã trung chuyển ra. Hệ thống tiếp tục xuất trung chuyển <code>TC</code> từ kho trung chuyển ra kho xuất bán với lượng khô dương. Lượng tươi được tự động tính: <br><code>Tươi = Khô / Độ khô trung bình của kho trung chuyển</code>.</li>
+            <li><b>Nếu kết quả ÂM (-):</b> Lượng trung chuyển ra nhiều hơn thực tế xuất bán (dư hàng). Hệ thống xuất trung chuyển ngược lại <code>TC</code> từ kho xuất bán về kho trung chuyển trước đây với lượng khô chênh lệch (ghi nhận giá trị dương), lượng tươi tính theo độ khô trung chuyển.</li>
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" onclick="dongModalHuongDan()">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    window.onerror = function(msg) { alert("❌ Lỗi Script: " + msg); return false; };
+
+    function renderScreen(htmlContent) { document.getElementById('contentArea').innerHTML = htmlContent; }
+    function renderSubNav(htmlContent) { document.getElementById('subNavContainer').innerHTML = htmlContent; }
+
+    function moModalHuongDan() { $('#modalHuongDan').modal('show'); }
+    function dongModalHuongDan() { $('#modalHuongDan').modal('hide'); }
+
+    // HÀM TIỆN ÍCH LẤY NGÀY
+    function getTodayString() {
+      let now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+    function getFirstDayOfMonthString() {
+      let now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+    }
+
+    function moChucNang(type, subParam) {
+      renderSubNav('');
+      if (type === 'danhmuc') taiDanhSachDanhMucKho();
+      else if (type === 'kyvetbai') taiDanhSachKyVetBai();
+      else if (type === 'dokho') taiDanhSachDoKho();
+      else if (type === 'nhapkho') {
+        let tab = subParam || 'Dăm sản xuất';
+        renderSubNav(`
+          <div class="sub-nav-bar">
+            <span style="font-weight:bold; align-self:center; font-size:12px; color:#006b5a;">TAB NHẬP KHO:</span>
+            <button class="sub-nav-btn ${tab==='Dăm sản xuất'?'active':''}" onclick="moChucNang('nhapkho', 'Dăm sản xuất')">📦 Dăm Sản Xuất (TP)</button>
+            <button class="sub-nav-btn ${tab==='Nhập khác'?'active':''}" onclick="moChucNang('nhapkho', 'Nhập khác')">📥 Nhập Khác</button>
+          </div>
+        `);
+        moFormGiaoDich('NHẬP', tab);
+      }
+      else if (type === 'xuatkho') {
+        let tab = subParam || 'Xuất bán';
+        renderSubNav(`
+          <div class="sub-nav-bar">
+            <span style="font-weight:bold; align-self:center; font-size:12px; color:#006b5a;">TAB XUẤT KHO:</span>
+            <button class="sub-nav-btn ${tab==='Xuất bán'?'active':''}" onclick="moChucNang('xuatkho', 'Xuất bán')">🚢 Xuất Bán (TT)</button>
+            <button class="sub-nav-btn ${tab==='Xuất khác'?'active':''}" onclick="moChucNang('xuatkho', 'Xuất khác')">📤 Xuất Khác</button>
+            <button class="sub-nav-btn ${tab==='Xuất trung chuyển'?'active':''}" onclick="moChucNang('xuatkho', 'Xuất trung chuyển')">🔄 Xuất Trung Chuyển</button>
+          </div>
+        `);
+        moFormGiaoDich('XUẤT', tab);
+      }
+      else if (type === 'baocao') {
+        renderScreen(`<b>⏳ Đang tính toán tồn kho...</b>`);
+        google.script.run
+          .withSuccessHandler(res => {
+            renderScreen(`<div class="form-container"><b>📊 BÁO CÁO TỒN KHO THỰC TẾ (BDMT)</b><pre style="font-size:15px; background:#f1f3f5; padding:15px; border-radius:6px;">${res}</pre></div>`);
+          })
+          .withFailureHandler(err => renderScreen(`<div class="form-container text-danger"><b>❌ Lỗi tải báo cáo: ${err.message}</b></div>`))
+          .processFormData('Baocaotonkho', null);
+      }
+    }
+
+    function tuDongQuyDoi(type) {
+      try {
+        let doKhoInput = document.getElementById('doKho');
+        let doAmInput = document.getElementById('doAm');
+        if (type === 'dokho' && doKhoInput.value !== '') {
+          let val = parseFloat(doKhoInput.value);
+          if (!isNaN(val)) { if (val > 1) val = val / 100; doAmInput.value = (1 - val).toFixed(4); }
+        } else if (type === 'doam' && doAmInput.value !== '') {
+          let val = parseFloat(doAmInput.value);
+          if (!isNaN(val)) { if (val > 1) val = val / 100; doKhoInput.value = (1 - val).toFixed(4); }
+        }
+      } catch(e) {}
+    }
+
+    function taiDanhSachDanhMucKho() {
+      renderScreen(`<b>⏳ Đang tải...</b>`);
+      google.script.run
+        .withSuccessHandler(function(danhSach) {
+          danhSach = danhSach || []; // Sửa lỗi null
+          let rowsHTML = danhSach.length === 0 ? '<tr><td colspan="4">Chưa có danh mục kho nào</td></tr>' : danhSach.map(item => {
+            let safeMaKho = String(item.maKho).replace(/'/g, "\\'");
+            return `<tr><td><b>${item.tenNhaMay}</b></td><td>${item.tenKho}</td><td>${item.ngayKhoiTao}</td><td><button class="btn-action btn-xoa" onclick="thucHienXoaKho('${safeMaKho}')">Xóa</button></td></tr>`;
+          }).join('');
+          renderScreen(`
+            <div class="form-container">
+              <b>🏭 QUẢN LÝ DANH MỤC KHO</b>
+              <div class="grid-2">
+                <div style="background: #f1f3f5; padding: 15px; border-radius: 6px;">
+                  <label style="color: #0d6efd; font-weight: bold;">➕ THÊM KHO MỚI</label>
+                  <label>Tên Nhà Máy</label><input type="text" id="tenNhaMay" placeholder="VD: Nhà Máy Dăm Hòa Nhơn">
+                  <label>Tên Kho Hàng</label><input type="text" id="tenKho" placeholder="VD: Kho Nguyên Liệu A">
+                  <label>Ngày Khởi Tạo</label><input type="date" id="ngayKhoiTao" value="${getTodayString()}">
+                  <div style="margin-top:10px;"><button class="form-submit-btn" style="width:100%;" onclick="luuDanhMucKho(this)">Lưu Kho</button></div>
+                </div>
+                <div>
+                  <label style="font-weight:bold;">DANH SÁCH KHO HIỆN TẠI</label>
+                  <div style="max-height: 250px; overflow-y: auto;"><table class="dokho-table"><tr><th>Nhà Máy</th><th>Tên Kho</th><th>Ngày</th><th>Xóa</th></tr>${rowsHTML}</table></div>
+                </div>
+              </div>
+            </div>
+          `);
+        })
+        .withFailureHandler(err => alert("❌ Lỗi tải danh mục kho: " + err.message))
+        .layDanhSachDanhMucKho();
+    }
+    
+    function thucHienXoaKho(maKho) {
+      if (!confirm("Xóa kho này?")) return;
+      google.script.run.withSuccessHandler(res => { alert(res); taiDanhSachDanhMucKho(); }).processFormData('Danhmuckho', { maKho: maKho, hanhDong: 'XOA' });
+    }
+    
+    function luuDanhMucKho(btn) {
+      let data = { tenNhaMay: document.getElementById('tenNhaMay').value, tenKho: document.getElementById('tenKho').value, ngayKhoiTao: document.getElementById('ngayKhoiTao').value, hanhDong: 'THEM' };
+      if (!data.tenNhaMay || !data.tenKho || !data.ngayKhoiTao) { alert("Nhập đủ thông tin!"); return; }
+      btn.disabled = true; btn.innerText = "Đang lưu...";
+      google.script.run.withSuccessHandler(res => { alert(res); taiDanhSachDanhMucKho(); }).withFailureHandler(err => { alert(err.message); btn.disabled = false; btn.innerText = "Lưu Kho"; }).processFormData('Danhmuckho', data);
+    }
+
+    function taiDanhSachKyVetBai() {
+      renderScreen(`<b>⏳ Đang tải...</b>`);
+      google.script.run
+        .withSuccessHandler(function(danhSach) {
+          danhSach = danhSach || []; // Sửa lỗi null
+          let rowsHTML = danhSach.length === 0 ? '<tr><td colspan="4">Chưa có kỳ nào</td></tr>' : danhSach.map(item => item.isLocked ? `<tr class="locked-row"><td><b>${item.kyVetBai}</b></td><td>${item.thoiGian}</td><td>${item.tieuHao}</td><td>🔒 Khóa</td></tr>` : `<tr><td><b>${item.kyVetBai}</b></td><td>${item.thoiGian}</td><td>${item.tieuHao}</td><td><button class="btn-action btn-xoa" onclick="thucHienXoaKy('${item.rowIndex}')">Xóa</button></td></tr>`).join('');
+          renderScreen(`
+            <div class="form-container">
+              <b>⚙️ QUẢN LÝ KỲ VÉT BÃI</b>
+              <div class="grid-2">
+                <div style="background: #f1f3f5; padding: 15px; border-radius: 6px;">
+                  <label style="color: #0d6efd; font-weight: bold;">➕ TẠO KỲ MỚI</label>
+                  <label>Kỳ Vét Bãi</label><input type="text" id="kyVetBai" placeholder="VD: 22026" value="22026">
+                  <label>Ngày & Giờ Bắt Đầu</label><input type="datetime-local" id="tuNgayKy" value="${getTodayString()}T00:00">
+                  <label>Mức Tiêu Hao (%)</label><input type="number" step="0.01" id="tieuHao" value="3.15">
+                  <div style="margin-top:15px;"><button class="form-submit-btn" style="width:100%; padding:12px;" onclick="luuKyVetBai(this)">💾 LƯU KỲ MỚI</button></div>
+                </div>
+                <div>
+                  <label style="font-weight:bold;">DANH SÁCH KỲ VÉT BÃI</label>
+                  <div style="max-height: 250px; overflow-y: auto;"><table class="dokho-table"><tr><th>Kỳ Bãi</th><th>Thời Gian</th><th>Tiêu Hao</th><th>Thao Tác</th></tr>${rowsHTML}</table></div>
+                </div>
+              </div>
+            </div>
+          `);
+        })
+        .withFailureHandler(err => alert("❌ Lỗi tải kỳ vét bãi: " + err.message))
+        .layDanhSachKyVetBai();
+    }
+    
+    function thucHienXoaKy(rowIdx) {
+      if (!confirm("Xóa kỳ này?")) return;
+      google.script.run.withSuccessHandler(res => { alert(res); taiDanhSachKyVetBai(); }).processFormData('Thongsokho', { rowIndex: rowIdx, hanhDong: 'XOA' });
+    }
+    
+    function luuKyVetBai(btn) {
+      let kyVal = document.getElementById('kyVetBai').value.trim();
+      let tuNgayVal = document.getElementById('tuNgayKy').value;
+      let tieuHaoVal = document.getElementById('tieuHao').value;
+      if (!kyVal || !tuNgayVal) { alert("Nhập đủ thông tin!"); return; }
+      btn.disabled = true; btn.innerText = "⏳ Đang xử lý...";
+      google.script.run.withSuccessHandler(res => { alert(res); taiDanhSachKyVetBai(); }).withFailureHandler(err => { alert(err.message); btn.disabled = false; btn.innerText = "💾 LƯU KỲ MỚI"; }).processFormData('Thongsokho', { kyVetBai: kyVal, tuNgay: tuNgayVal, tieuHao: tieuHaoVal, hanhDong: 'THEM' });
+    }
+
+    function taiDanhSachDoKho() {
+      // Cấu hình lọc: Từ ngày đầu tháng đến ngày hiện hành
+      let firstDayStr = getFirstDayOfMonthString();
+      let todayStr = getTodayString();
+      
+      let tuN = document.getElementById('locTuNgayDK');
+      let denN = document.getElementById('locDenNgayDK');
+      let tuNgay = tuN ? tuN.value : firstDayStr;
+      let denNgay = denN ? denN.value : todayStr;
+      
+      renderScreen(`<b>⏳ Đang tải...</b>`);
+      google.script.run
+        .withSuccessHandler(function(danhSach) {
+          danhSach = danhSach || []; // Sửa lỗi null
+          let rowsHTML = danhSach.length === 0 ? '<tr><td colspan="5">Không có dữ liệu</td></tr>' : danhSach.map(item => {
+            let safeNgay = String(item.ngay).replace(/'/g, "\\'");
+            let safeHinhThuc = String(item.hinhThuc).replace(/'/g, "\\'");
+            let safeDoKho = String(item.doKho).replace(/'/g, "\\'");
+            return item.isLocked ? 
+              `<tr class="locked-row"><td><b>${item.ngay}</b></td><td>${item.hinhThuc}</td><td>${(item.doKho * 100).toFixed(1)}%</td><td>${(item.doAm * 100).toFixed(1)}%</td><td>🔒 Khóa</td></tr>` : 
+              `<tr><td><b>${item.ngay}</b></td><td>${item.hinhThuc}</td><td>${(item.doKho * 100).toFixed(1)}%</td><td>${(item.doAm * 100).toFixed(1)}%</td><td><button class="btn-action btn-sua" onclick="chonSuaDoKho('${safeNgay}', '${safeHinhThuc}', '${safeDoKho}')">Sửa</button> <button class="btn-action btn-xoa" onclick="thucHienXoaDoKho('${safeNgay}')">Xóa</button></td></tr>`;
+          }).join('');
+          
+          renderScreen(`
+            <div class="form-container">
+              <b>📊 QUẢN LÝ ĐỘ KHÔ</b>
+              <div style="background: #e7f5ff; padding: 10px; border-radius: 6px; display:flex; gap:10px; align-items:center;">
+                <span style="font-weight:bold;">Lọc từ ngày:</span><input type="date" id="locTuNgayDK" value="${tuNgay}">
+                <span style="font-weight:bold;">Đến ngày:</span><input type="date" id="locDenNgayDK" value="${denNgay}">
+                <button class="nav-btn" style="background:#0d6efd; color:#fff;" onclick="taiDanhSachDoKho()">Lọc Dữ Liệu</button>
+              </div>
+              <div class="grid-2" style="margin-top:10px;">
+                <div style="background: #f1f3f5; padding: 15px; border-radius: 6px;">
+                  <label style="color: #0d6efd; font-weight: bold;">➕ THÊM / SỬA ĐỘ KHÔ</label>
+                  <label>Ngày</label><input type="date" id="ngayNhapDK" value="${todayStr}">
+                  <label>Hình thức</label><input type="text" id="hinhThucDoKho" value="NKSX">
+                  <label>Độ Khô</label><input type="number" step="0.0001" id="doKho" oninput="tuDongQuyDoi('dokho')">
+                  <label>Độ Ấm</label><input type="number" step="0.0001" id="doAm" oninput="tuDongQuyDoi('doam')">
+                  <div style="margin-top:10px;"><button class="form-submit-btn" style="width:100%;" onclick="luuDoKhoForm(this)">Lưu Lại</button></div>
+                </div>
+                <div>
+                  <label style="font-weight:bold;">DANH SÁCH ĐỘ KHÔ</label>
+                  <div style="max-height: 250px; overflow-y: auto;"><table class="dokho-table" id="tableDoKho"><tr><th>Ngày</th><th>Hình thức</th><th>Độ khô</th><th>Độ ẩm</th><th>Thao tác</th></tr>${rowsHTML}</table></div>
+                </div>
+              </div>
+            </div>
+          `);
+        })
+        .withFailureHandler(err => alert("❌ Lỗi tải độ khô: " + err.message))
+        .layDanhSachDoKhoTheoBoLoc(tuNgay, denNgay);
+    }
+    
+    function chonSuaDoKho(ngay, hinhThuc, doKho) {
+      document.getElementById('ngayNhapDK').value = ngay;
+      document.getElementById('hinhThucDoKho').value = hinhThuc;
+      document.getElementById('doKho').value = doKho; tuDongQuyDoi('dokho');
+    }
+    
+    function thucHienXoaDoKho(ngay) {
+      if (!confirm("Xóa ngày " + ngay + "?")) return;
+      google.script.run.withSuccessHandler(res => { alert(res); taiDanhSachDoKho(); }).processFormData('Nhapdokho', { ngay: ngay, hanhDong: 'XOA' });
+    }
+    
+    function luuDoKhoForm(btn) {
+      let data = { ngay: document.getElementById('ngayNhapDK').value, hinhThuc: document.getElementById('hinhThucDoKho').value, doKho: document.getElementById('doKho').value, doAm: document.getElementById('doAm').value, hanhDong: 'SUA' }; // Có thể chỉnh thành tự nhận biết THEM/SUA ở backend
+      if (!data.ngay) { alert("Chọn ngày!"); return; }
+      
+      btn.disabled = true; btn.innerText = "Đang lưu...";
+      google.script.run
+        .withSuccessHandler(res => { alert(res); taiDanhSachDoKho(); })
+        .withFailureHandler(err => { alert(err.message); btn.disabled = false; btn.innerText = "Lưu Lại"; })
+        .processFormData('Nhapdokho', data);
+    }
+
+    function moFormGiaoDich(loai, tab) {
+      // Cấu hình lọc: Từ ngày đầu tháng đến ngày hiện hành
+      let firstDayStr = getFirstDayOfMonthString();
+      let todayStr = getTodayString();
+      
+      let tuN = document.getElementById('locTuNgay');
+      let denN = document.getElementById('locDenNgay');
+      let tuNgay = tuN ? tuN.value : firstDayStr;
+      let denNgay = denN ? denN.value : todayStr;
+      
+      renderScreen(`<b>⏳ Đang tải dữ liệu...</b>`);
+      google.script.run
+        .withSuccessHandler(function(ketQua) {
+          // Sửa lỗi null
+          ketQua = ketQua || { khoList: [], danhSach: [] };
+          let khoList = ketQua.khoList || [];
+          let danhSach = ketQua.danhSach || [];
+          
+          if (khoList.length === 0) {
+            renderScreen(`<div class="form-container"><b>⚠️ CẢNH BÁO: Chưa tạo danh mục kho! Vui lòng vào "Danh Mục Kho" để thêm kho trước.</b></div>`);
+            return;
+          }
+
+          let khoOptions = '<option value="Không có">Không có</option>' + khoList.map(k => {
+             let safeK = String(k).replace(/'/g, "\\'");
+             return `<option value="${safeK}">${safeK}</option>`;
+          }).join('');
+          
+          let hinhThucOptions = "";
+          if (loai === 'NHẬP') {
+            if (tab === 'Dăm sản xuất') hinhThucOptions = '<option value="TP">TP (Mặc định Dăm sản xuất)</option>';
+            else hinhThucOptions = `<option value="MUON_DH">MUON_DH - Mượn Đại Hiệp</option><option value="MUON_QC">MUON_QC - Mượn HAK_QN</option><option value="MUON_QS">MUON_QS - Mượn CNHAK</option><option value="DC">DC - Điều chuyển nội bộ</option><option value="Khác">Khác</option>`;
+          } else {
+            if (tab === 'Xuất bán') hinhThucOptions = '<option value="TT">TT (Mặc định Xuất bán)</option>';
+            else if (tab === 'Xuất khác') hinhThucOptions = `<option value="XB">XB - Xuất bán khác</option><option value="MUON_DH">MUON_DH - Mượn Đại Hiệp</option><option value="MUON_QC">MUON_QC - Mượn HAK_QN</option><option value="MUON_QS">MUON_QS - Mượn CNHAK</option><option value="DC">DC - Điều chuyển nội bộ</option>`;
+            else hinhThucOptions = '<option value="TC">TC (Mặc định Xuất trung chuyển)</option>';
+          }
+
+          let rowsHTML = danhSach.length === 0 ? '<tr><td colspan="10">Không có phiếu nào</td></tr>' : danhSach.map(item => {
+            let safeMaPhieu = String(item.maPhieu).replace(/'/g, "\\'");
+            let safeNgay = String(item.ngay).replace(/'/g, "\\'");
+            let safeHinhThuc = String(item.hinhThuc).replace(/'/g, "\\'");
+            let safeKhoXuat = String(item.khoXuat).replace(/'/g, "\\'");
+            let safeKhoNhap = String(item.khoNhap).replace(/'/g, "\\'");
+            let safeDotVetBai = String(item.dotVetBai || "Mặc định").replace(/'/g, "\\'");
+            let safeMt = String(item.mt);
+            let safeDoKho = String(item.doKho);
+            let dkStr = (item.doKho * 100).toFixed(1) + '%';
+
+            return item.isLocked ? 
+              `<tr class="locked-row"><td><b>${item.maPhieu}</b></td><td>${item.ngay}</td><td>${safeDotVetBai}</td><td>${item.hinhThuc}</td><td>${item.khoXuat}->${item.khoNhap}</td><td>${item.mt.toFixed(2)}</td><td>${dkStr}</td><td><small>${item.nguonDK}</small></td><td>${item.bdmt.toFixed(2)}</td><td>🔒 Khóa</td></tr>` : 
+              `<tr><td><b>${item.maPhieu}</b></td><td>${item.ngay}</td><td>${safeDotVetBai}</td><td>${item.hinhThuc}</td><td>${item.khoXuat}->${item.khoNhap}</td><td>${item.mt.toFixed(2)}</td><td>${dkStr}</td><td><small style="color:#0056b3; font-weight:bold;">${item.nguonDK}</small></td><td>${item.bdmt.toFixed(2)}</td><td><button class="btn-action btn-sua" onclick="chonSuaGiaoDich('${loai}', '${tab}', '${safeMaPhieu}', '${safeNgay}', '${safeHinhThuc}', '${safeKhoXuat}', '${safeKhoNhap}', '${safeMt}', '${safeDoKho}')">Sửa</button> <button class="btn-action btn-xoa" onclick="thucHienXoaGiaoDich('${loai}', '${tab}', '${safeMaPhieu}')">Xóa</button></td></tr>`;
+          }).join('');
+
+          let hideHinhThucStyle = ((loai === 'NHẬP' && tab === 'Dăm sản xuất') || (loai === 'XUẤT' && (tab === 'Xuất bán' || tab === 'Xuất trung chuyển'))) ? 'display:none;' : '';
+          let hideKhoXuatStyle = (loai === 'NHẬP') ? 'display:none;' : '';
+          let hideKhoNhapStyle = (loai === 'XUẤT' && (tab === 'Xuất bán' || tab === 'Xuất khác')) ? 'display:none;' : '';
+          let hideKhoiLuongTuoiStyle = (loai === 'NHẬP' && tab === 'Dăm sản xuất') ? 'display:none;' : '';
+          
+          let placeholderDoKho = 'Bỏ trống để ráp tự động, hoặc điền số để tự điền (VD: 0.45)...';
+          if (loai === 'XUẤT' && tab === 'Xuất bán') placeholderDoKho = 'Bắt buộc nhập độ khô xuất bán (VD: 0.45)...';
+
+          let labelNgayText = (loai === 'NHẬP') ? 'Ngày Nhập' : 'Ngày Xuất';
+          let khuVucTaiPhieuCanHtml = "";
+          let khuVucHoanThanhDonHangHtml = "";
+
+          if (loai === 'NHẬP' && tab === 'Dăm sản xuất') {
+            khuVucTaiPhieuCanHtml = `
+              <div style="background: #e2f0ed; padding: 12px; border-radius: 6px; margin: 10px 0; border: 1px dashed #006b5a;">
+                <label style="color: #006b5a; font-weight: bold; font-size: 13px;">🔗 TẢI DỮ LIỆU PHIẾU CÂN</label>
+                <button type="button" id="btnTaiPhieuCan" class="btn-scan" onclick="taiPhieuCanThucTe('${loai}', '${tab}', null, this)">🔄 TẢI DỮ LIỆU PHIẾU CÂN NGÀY NÀY</button>
+                <div id="infoScanText_NHẬP" style="font-size: 13px; color: #006b5a; font-weight: bold; margin-top: 8px;"></div>
+              </div>
+            `;
+          }
+
+          if (loai === 'XUẤT' && tab === 'Xuất bán') {
+            khuVucHoanThanhDonHangHtml = `
+              <div style="background: #fff3cd; padding: 15px; border-radius: 6px; margin-top: 25px; border: 1px solid #ffeeba; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                <div class="d-flex justify-content-between align-items-center mb-2" style="border-bottom: 1px dashed #c69500; padding-bottom: 6px;">
+                  <label style="color: #856404; font-weight: bold; font-size: 13px; margin: 0;">🏁 BƯỚC 2: HOÀN THÀNH ĐƠN HÀNG XUẤT BÁN</label>
+                  <button type="button" class="btn btn-info btn-sm text-white font-weight-bold" onclick="moModalHuongDan()" style="font-size: 11px; padding: 3px 8px;">📖 Hướng dẫn & Quy tắc</button>
+                </div>
+                <span style="font-size:11px; color: #6c757d; display:block; margin-bottom: 8px; font-style: italic;">(Chỉ thực hiện sau khi đã lập xong toàn bộ phiếu xuất bán của đơn hàng)</span>
+                <label style="font-size:11px;">Từ ngày giờ:</label><input type="datetime-local" id="htTuNgay" value="${todayStr}T00:00">
+                <label style="font-size:11px;">Đến ngày giờ:</label><input type="datetime-local" id="htDenNgay" value="${todayStr}T23:59">
+                <button type="button" class="btn-complete" onclick="thucHienHoanThanhDonHang()">🏁 Hoàn Thành Đơn Hàng (Tự Động Sinh Phiếu)</button>
+              </div>
+            `;
+          }
+
+          renderScreen(`
+            <div class="form-container">
+              <b>${loai === 'NHẬP' ? '📥 QUẢN LÝ NHẬP KHO - ' + tab : '📤 QUẢN LÝ XUẤT KHO - ' + tab}</b>
+              <div style="background: #e7f5ff; padding: 10px; border-radius: 6px; display:flex; gap:10px; align-items:center;">
+                <span style="font-weight:bold;">Lọc từ ngày:</span><input type="date" id="locTuNgay" value="${tuNgay}">
+                <span style="font-weight:bold;">Đến ngày:</span><input type="date" id="locDenNgay" value="${denNgay}">
+                <button class="nav-btn" style="background:#0d6efd; color:#fff;" onclick="moFormGiaoDich('${loai}', '${tab}')">Lọc Dữ Liệu</button>
+              </div>
+              <div class="grid-2" style="margin-top:10px;">
+                <div style="background: #f1f3f5; padding: 15px; border-radius: 6px;">
+                  <label id="lblFormMode_${loai}" style="color: #0d6efd; font-weight: bold;">➕ BƯỚC 1: LẬP / SỬA PHIẾU</label>
+                  <input type="hidden" id="editMaPhieu_${loai}">
+                  
+                  <label>${labelNgayText}</label><input type="date" id="ngayGiaoDich_${loai}" value="${todayStr}">
+                  
+                  <div id="groupDoKho_${loai}" style="margin-top: 5px;">
+                    <label>Độ Khô</label>
+                    <input type="number" step="0.0001" id="doKho_${loai}" placeholder="${placeholderDoKho}">
+                  </div>
+
+                  ${khuVucTaiPhieuCanHtml}
+                  
+                  <div id="groupHinhThuc_${loai}" style="${hideHinhThucStyle}">
+                    <label>Hình thức</label><select id="hinhThuc_${loai}">${hinhThucOptions}</select>
+                  </div>
+                  
+                  <div id="groupKhoXuat_${loai}" style="${hideKhoXuatStyle}">
+                    <label>Kho Xuất</label><select id="khoXuat_${loai}">${khoOptions}</select>
+                  </div>
+                  
+                  <div id="groupKhoNhap_${loai}" style="${hideKhoNhapStyle}">
+                    <label>Kho Nhập (Kho Nhận)</label><select id="khoNhap_${loai}">${khoOptions}</select>
+                  </div>
+
+                  <div id="groupKhoiLuongTuoi_${loai}" style="${hideKhoiLuongTuoiStyle}">
+                    <label>Khối lượng tươi (MT)</label><input type="number" id="khoiLuongMT_${loai}" placeholder="Nhập khối lượng...">
+                  </div>
+
+                  <div style="margin-top:15px;">
+                    <button class="form-submit-btn" style="width:100%; padding:12px; font-size:15px;" onclick="luuGiaoDichForm('${loai}', '${tab}', this)">💾 HOÀN THÀNH & LƯU PHIẾU</button>
+                  </div>
+
+                  ${khuVucHoanThanhDonHangHtml}
+                </div>
+                <div style="overflow-x: auto;">
+                  <label style="font-weight:bold;">DANH SÁCH PHIẾU (${tab})</label>
+                  <div style="max-height: 500px; overflow-y: auto;">
+                    <table class="dokho-table" id="tableGiaoDich">
+                      <tr><th>Mã</th><th>Thời gian</th><th>Kỳ bãi</th><th>Hình thức</th><th>Từ->Đến</th><th>Tươi (MT)</th><th>Độ khô</th><th>Nguồn tham chiếu</th><th>Khô (BDMT)</th><th>Thao tác</th></tr>
+                      ${rowsHTML}
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `);
+        })
+        .withFailureHandler(err => alert("❌ Lỗi tải biểu mẫu giao dịch: " + err.message))
+        .getDataForGiaoDichForm(loai, tab, tuNgay, denNgay);
+    }
+
+    function taiPhieuCanThucTe(loai, tab, optionChon, btn) {
+      let ngay = document.getElementById('ngayGiaoDich_' + loai).value;
+      if (!ngay) { alert("Vui lòng chọn ngày trước khi tải dữ liệu phiếu cân!"); return; }
+
+      btn.disabled = true;
+      let originalText = btn.innerText;
+      btn.innerText = "⏳ Đang quét dữ liệu...";
+
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.innerText = originalText;
+        window._scannedData = res;
+
+        if (res.status === "need_dokho_choice") {
+          document.getElementById('infoScanText_NHẬP').innerHTML = `✅ Đã quét dữ liệu phiếu cân:<br>- Gỗ keo: <b>${res.tongGoKeo.toLocaleString()} kg</b><br>- Dăm tươi: <b>${res.tongKhoiLuongUot.toLocaleString()} MT</b><br><span style="color:#dc3545;">⚠️ Chưa có độ khô ngày này! Vui lòng chọn nguồn thay thế hoặc tự điền phía trên.</span>`;
+          let luaChon = prompt("⚠️ " + res.message + "\n\nBạn muốn lấy độ khô nào thay thế?\n1. Ngày trước đó gần nhất\n2. Độ khô trung bình tháng\n3. Hủy để tự điền tay vào ô Độ Khô ngay dưới Ngày Nhập", "1");
+          if (luaChon === "1" || luaChon === "2") {
+            taiPhieuCanThucTe(loai, tab, luaChon, btn);
+          } else {
+            alert("👉 Đã lưu sẵn số tấn tươi (" + res.tongKhoiLuongUot.toLocaleString() + " MT)!\n\nGiờ bạn chỉ cần gõ số Độ Khô vào ô 'Độ Khô' phía trên rồi bấm Lưu Phiếu là xong!");
+            if (document.getElementById('doKho_' + loai)) document.getElementById('doKho_' + loai).focus();
+          }
+        } else if (res.status === "success") {
+          document.getElementById('infoScanText_NHẬP').innerHTML = `✅ Thành phẩm:<br>- Gỗ keo: <b>${res.tongGoKeo.toLocaleString()} kg</b><br>- Dăm tươi: <b>${res.tongKhoiLuongUot.toLocaleString()} MT</b><br>- Độ khô: <b>${(res.doKho*100).toFixed(1)}%</b><br>- Nguồn: <b style="color:#d9822b;">${res.dienGiaiDoKho}</b>`;
+          alert("✅ Tải phiếu cân thành công! Nhấn 'Hoàn Thành & Lưu Phiếu'.");
+        } else {
+          alert("⚠️ " + res.message);
+        }
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerText = originalText;
+        alert("❌ Lỗi: " + err.message);
+      }).xuLyNhapSanPhamSanXuat(ngay, optionChon);
+    }
+
+    function thucHienHoanThanhDonHang() {
+  let khoXuatBan = document.getElementById('khoXuat_XUẤT') ? document.getElementById('khoXuat_XUẤT').value : '';
+  let tuNgayRaw = document.getElementById('htTuNgay').value;
+  let denNgayRaw = document.getElementById('htDenNgay').value;
+  
+  if (!khoXuatBan || khoXuatBan === 'Không có') { alert("Vui lòng chọn Kho Xuất (kho xuất bán)!"); return; }
+  if (!tuNgayRaw || !denNgayRaw) { alert("Vui lòng chọn đầy đủ thời gian từ ngày đến ngày!"); return; }
+
+  // Chuẩn hóa chuỗi ngày (Loại bỏ chữ 'T' của thẻ datetime-local và thêm giây)
+  // Ví dụ: "2026-07-24T00:00" -> "2026-07-24 00:00:00"
+  let tuNgay = tuNgayRaw.replace('T', ' ') + ':00';
+  let denNgay = denNgayRaw.replace('T', ' ') + ':59'; 
+
+  if (!confirm("Xác nhận hoàn thành đơn hàng tại kho [" + khoXuatBan + "] từ " + tuNgay + " đến " + denNgay + "? Hệ thống sẽ tự động tạo phiếu chênh lệch.")) return;
+
+  google.script.run
+    .withSuccessHandler(res => {
+      alert(res);
+      moFormGiaoDich('XUẤT', 'Xuất bán');
+    })
+    .withFailureHandler(err => alert("❌ Lỗi: " + err.message))
+    .processFormData('Hoanthanhdonhang', { 
+      khoXuatBan: khoXuatBan, 
+      tuNgay: tuNgay, 
+      denNgay: denNgay 
+    });
+}
+
+    function chonSuaGiaoDich(loai, tab, maPhieu, ngay, hinhThuc, khoXuat, khoNhap, mt, doKho) {
+      document.getElementById('editMaPhieu_' + loai).value = maPhieu;
+      document.getElementById('ngayGiaoDich_' + loai).value = ngay.split(' ')[0];
+      if (document.getElementById('hinhThuc_' + loai)) document.getElementById('hinhThuc_' + loai).value = hinhThuc;
+      if (document.getElementById('khoXuat_' + loai)) document.getElementById('khoXuat_' + loai).value = khoXuat;
+      if (document.getElementById('khoNhap_' + loai)) document.getElementById('khoNhap_' + loai).value = khoNhap;
+      if (document.getElementById('khoiLuongMT_' + loai)) document.getElementById('khoiLuongMT_' + loai).value = mt;
+      if (document.getElementById('doKho_' + loai) && doKho !== undefined) document.getElementById('doKho_' + loai).value = doKho;
+      document.getElementById('lblFormMode_' + loai).innerText = "✏️ ĐANG SỬA MÃ: " + maPhieu;
+    }
+
+    function thucHienXoaGiaoDich(loai, tab, maPhieu) {
+      if (!confirm("Xóa phiếu " + maPhieu + "?")) return;
+      google.script.run.withSuccessHandler(res => { alert(res); moFormGiaoDich(loai, tab); }).processFormData(loai === 'NHẬP' ? 'Nhapkho' : 'Xuatkho', { maPhieu: maPhieu, hanhDong: 'XOA' });
+    }
+
+    function luuGiaoDichForm(loai, tab, btn) {
+      let maPhieu = document.getElementById('editMaPhieu_' + loai).value;
+      let ngayVal = document.getElementById('ngayGiaoDich_' + loai).value;
+      
+      let hinhThucVal = "TP";
+      if (loai === 'NHẬP') {
+        if (tab === 'Dăm sản xuất') hinhThucVal = "TP";
+        else hinhThucVal = document.getElementById('hinhThuc_' + loai).value;
+      } else {
+        if (tab === 'Xuất bán') hinhThucVal = "TT";
+        else if (tab === 'Xuất trung chuyển') hinhThucVal = "TC";
+        else hinhThucVal = document.getElementById('hinhThuc_' + loai).value;
+      }
+
+      let doKhoInputVal = document.getElementById('doKho_' + loai) ? document.getElementById('doKho_' + loai).value : '';
+
+      if (loai === 'XUẤT' && tab === 'Xuất bán') {
+        let dkCheck = parseFloat(doKhoInputVal);
+        if (isNaN(dkCheck) || dkCheck <= 0) {
+          alert("❌ Lỗi: Phiếu xuất bán bắt buộc phải điền độ khô thủ công, không được để trống!");
+          return;
+        }
+      }
+
+      if (loai === 'NHẬP' && hinhThucVal !== 'TP' && (!doKhoInputVal || parseFloat(doKhoInputVal) <= 0)) {
+        alert("❌ Lỗi: Hình thức nhập [" + hinhThucVal + "] bắt buộc phải điền độ khô, không được để trống!");
+        return;
+      }
+
+      let khoXuatVal = document.getElementById('khoXuat_' + loai) && document.getElementById('groupKhoXuat_' + loai).style.display !== 'none' ? document.getElementById('khoXuat_' + loai).value : 'Không có';
+      let khoNhapVal = document.getElementById('khoNhap_' + loai) && document.getElementById('groupKhoNhap_' + loai).style.display !== 'none' ? document.getElementById('khoNhap_' + loai).value : 'Không có';
+      
+      let mtVal = 0;
+      let dienGiaiVal = "";
+
+      if (loai === 'NHẬP' && tab === 'Dăm sản xuất') {
+        if (!window._scannedData || window._scannedData.tongKhoiLuongUot === undefined) {
+           alert("⚠️ Vui lòng bấm nút 'TẢI DỮ LIỆU PHIẾU CÂN' trước khi lưu!");
+           return;
+        }
+        mtVal = window._scannedData.tongKhoiLuongUot;
+        
+        if (doKhoInputVal && parseFloat(doKhoInputVal) > 0) {
+           let valDK = parseFloat(doKhoInputVal);
+           if (valDK > 1) valDK = valDK / 100;
+           doKhoInputVal = valDK;
+           dienGiaiVal = "Tự điền độ khô thủ công (" + (valDK * 100).toFixed(2) + "%)";
+        } else if (window._scannedData.doKho) {
+           doKhoInputVal = window._scannedData.doKho;
+           dienGiaiVal = window._scannedData.dienGiaiDoKho;
+        } else {
+           alert("❌ Lỗi: Bạn chưa có độ khô! Vui lòng gõ số độ khô vào ô 'Độ Khô' phía trên trước khi lưu.");
+           return;
+        }
+      } else {
+        mtVal = document.getElementById('khoiLuongMT_' + loai) ? document.getElementById('khoiLuongMT_' + loai).value : 0;
+      }
+
+      if (!ngayVal) { alert("Vui lòng chọn ngày!"); return; }
+
+      // ==========================================
+      // KIỂM TRA TRÙNG LẶP DỮ LIỆU (DUPLICATE CHECK)
+      // ==========================================
+      if (!maPhieu) { // Chỉ kiểm tra khi là Thêm Mới
+        let table = document.getElementById('tableGiaoDich');
+        if (table) {
+          let rows = table.querySelectorAll('tr');
+          for (let i = 1; i < rows.length; i++) {
+            let cells = rows[i].querySelectorAll('td');
+            if (cells.length > 5) {
+              let rNgay = cells[1].innerText.trim().split(' ')[0];
+              let rHinhThuc = cells[3].innerText.trim();
+              let rKho = cells[4].innerText.trim(); 
+              let rMT = parseFloat(cells[5].innerText.trim());
+              
+              let expectedKho = `${khoXuatVal}->${khoNhapVal}`;
+
+              if (rNgay === ngayVal && rHinhThuc === hinhThucVal && rKho === expectedKho && rMT === parseFloat(mtVal)) {
+                let xacNhan = confirm("⚠️ CẢNH BÁO TRÙNG LẶP:\n\nĐã có một phiếu giống hệt (cùng ngày, hình thức, kho và khối lượng MT) xuất hiện trong bảng bên cạnh.\n\nBạn có chắc chắn muốn TẠO THÊM phiếu này không?");
+                if (!xacNhan) {
+                  return; // Hủy lưu nếu người dùng từ chối
+                }
+                break; // Chỉ cần cảnh báo 1 lần
+              }
+            }
+          }
+        }
+      }
+
+      let data = { 
+        loai: loai, tab: tab, maPhieu: maPhieu, 
+        ngay: ngayVal, hinhThuc: hinhThucVal, 
+        khoXuat: khoXuatVal, khoNhap: khoNhapVal, 
+        khoiLuongMT: mtVal, doKho: doKhoInputVal,
+        dienGiaiDoKho: dienGiaiVal,
+        hanhDong: maPhieu ? 'SUA' : 'THEM' 
+      };
+      
+      guiPhieuGiaoDich(loai, tab, btn, data);
+    }
+
+    // Tách hàm gửi phiếu ra riêng để có thể GỌI LẠI khi người dùng xác nhận
+    // vẫn muốn lưu dù hệ thống báo trùng dữ liệu (xem KIỂM TRA TRÙNG DỮ LIỆU "TP" ở server).
+    function guiPhieuGiaoDich(loai, tab, btn, data) {
+      btn.disabled = true; btn.innerText = "Đang lưu...";
+      google.script.run
+        .withSuccessHandler(res => {
+          // Server báo có phiếu TP trùng ngày + kho nhập -> hỏi lại người dùng
+          if (typeof res === 'string' && res.indexOf('⚠️TRUNG_LAP_TP::') === 0) {
+            let msg = res.replace('⚠️TRUNG_LAP_TP::', '');
+            btn.disabled = false;
+            btn.innerText = "💾 HOÀN THÀNH & LƯU PHIẾU";
+            if (confirm(msg)) {
+              data.boQuaTrung = true;
+              guiPhieuGiaoDich(loai, tab, btn, data);
+            }
+            return;
+          }
+          alert(res); 
+          window._scannedData = null; 
+          moFormGiaoDich(loai, tab); 
+        })
+        .withFailureHandler(err => {
+          alert("❌ Lỗi lưu dữ liệu: " + err.message);
+          btn.disabled = false;
+          btn.innerText = "💾 HOÀN THÀNH & LƯU PHIẾU";
+        })
+        .processFormData(loai === 'NHẬP' ? 'Nhapkho' : 'Xuatkho', data);
+    }
+  </script>
+</body>
+</html>
